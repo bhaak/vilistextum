@@ -112,8 +112,9 @@ iconv_t open_output_iconv(void);
 int convert_character(int num, CHAR *outstring)
 {
 	char in[33], out[33];
-	size_t result=(size_t)(-1);
+	size_t result = (size_t)(-1);
 	int i;
+	int len;
 	int converted; /* has the entity been successfully converted */
 
 	char *inp, *outp;
@@ -132,21 +133,34 @@ int convert_character(int num, CHAR *outstring)
 
 	/*#define iconv_debug 1 */
 
-	for (i=0; i<33; i++) { in[i]=0x00; out[i]=0x00; }
+	for (i = 0; i < 33; i++) {
+		in[i] = 0x00;
+		out[i] = 0x00;
+	}
 	inp  = in;
 	outp = out;
-	insize = wctomb(inp, num);
 
 	/* 	printf("iconv_output_charset: -%s-\n", get_iconv_output_charset()); */
 	/* 	printf("insize %d\n", insize); */
-	if ((conv = open_output_iconv())==(iconv_t)(-1))
-	{	printf("iconv_open failed in convert_character: wrong character set?\n"); perror(get_iconv_output_charset()); exit(1); }
+	/* wctomb() returns -1 for code points that are not valid in the
+	   current locale. Passing that as length to iconv() would read far
+	   beyond in[]. */
+	if ((len = wctomb(inp, num)) < 0) {
+		result = (size_t)(-1);
+	} else {
+		insize = (size_t)len;
 
-	result = iconv(conv, &inp, &insize, &outp, &outsize);
-	iconv_close(conv);
+		if ((conv = open_output_iconv()) == (iconv_t)(-1)) {
+			printf("iconv_open failed in convert_character: wrong character set?\n");
+			perror(get_iconv_output_charset());
+			exit(1);
+		}
 
-	if (result==(size_t)(-1))
-	{
+		result = iconv(conv, &inp, &insize, &outp, &outsize);
+		iconv_close(conv);
+	}
+
+	if (result == (size_t)(-1)) {
 #ifdef iconv_debug
 		printf("convert_character: not converted: &#%d;", num);
 #endif
@@ -154,9 +168,10 @@ int convert_character(int num, CHAR *outstring)
 		/*fprintf(stdout, "%ls\n", outstring); */
 		converted = 0;
 		/* if the entity is 160 (nbsp), use ' ' instead */
-		if (num==160) {
+		if (num == 160) {
 			converted = 1;
-			outstring[0] = L' '; outstring[1] = L'\0';
+			outstring[0] = L' ';
+			outstring[1] = L'\0';
 		}
 	} else {
 #ifdef iconv_debug
