@@ -549,6 +549,9 @@ void find_encoding(void)
 	CHAR *locale=NULL;
 	char stripped_locale[DEF_STR_LEN];
 	CHAR temp_locale[DEF_STR_LEN];
+	/* Only parts of temp_locale are filled when the META tag omits the
+	   content attribute; wcsstr() below must still see a string. */
+	temp_locale[0] = L'\0';
 #endif
 #ifdef proc_debug
 	printf("process_meta()\n");
