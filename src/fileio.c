@@ -113,46 +113,70 @@ void output_string(CHAR *str)
 #ifdef MULTIBYTE
 	if (option_output_utf8) {
 		/* internal locale is utf-8, no conversion needed */
-		fprintf(out,"%ls\n", str);
+		fprintf(out, "%ls\n", str);
 	} else {
-		size_t result=(size_t)(-1);
+		size_t result = (size_t)(-1);
 
 		iconv_t conv;
 		char input[DEF_STR_LEN], output[DEF_STR_LEN];
 		char *inp, *outp;
-		int fehlernr=0;
-		size_t insize, outsize;
+		int fehlernr = 0;
+		size_t insize, outsize, outlen;
 
 		result = wcstombs(input, str, DEF_STR_LEN);
 
-		if (result==-1) {
+		if (result == (size_t)(-1)) {
 			/* this should not happen */
 			fprintf(stderr, "output_string: Couldn't convert string: %ls\n", str);
+			input[0] = '\0';
+			insize = 0;
+		} else {
+			/* wcstombs() does not terminate the buffer if it is filled
+			   completely, so leave room for the terminator. */
+			insize = result;
+			if (insize >= DEF_STR_LEN) {
+				insize = DEF_STR_LEN - 1;
+			}
+			input[insize] = '\0';
 		}
-		insize = strlen(input);
 		outsize = DEF_STR_LEN;
 
 		inp = input;
 		outp = output;
 
-		if ((conv = open_output_iconv())==(iconv_t)(-1))
-		{	fprintf(stderr, "output_string: iconv_open failed, wrong character set?\n"); perror(get_iconv_output_charset()); exit(1); }
+		if ((conv = open_output_iconv()) == (iconv_t)(-1)) {
+			fprintf(stderr, "output_string: iconv_open failed, wrong character set?\n");
+			perror(get_iconv_output_charset());
+			exit(1);
+		}
 
 		/* printf("%s %s\n", get_iconv_output_charset(), inp); */
 		result = iconv(conv, &inp, &insize, &outp, &outsize);
 		fehlernr = errno;
 
-		if (fehlernr==E2BIG) { fprintf(stderr, "output_string: errno==E2BIG\n"); }
-		else if (fehlernr==EILSEQ) { fprintf(stderr, "output_string: errno==EILSEQ in output_string\n"); fprintf(stderr, "input: %s\n", inp); }
-		else if (fehlernr==EINVAL) { fprintf(stderr, "output_string: errno==EINVAL\n"); }
+		if (fehlernr == E2BIG) {
+			fprintf(stderr, "output_string: errno==E2BIG\n");
+		} else if (fehlernr == EILSEQ) {
+			fprintf(stderr, "output_string: errno==EILSEQ in output_string\n");
+			fprintf(stderr, "input: %s\n", inp);
+		} else if (fehlernr == EINVAL) {
+			fprintf(stderr, "output_string: errno==EINVAL\n");
+		}
 
-		output[DEF_STR_LEN-outsize] = '\0';
-		fwrite(output, sizeof(output[0]), strlen(output), out); fputc('\n', out);
+		/* outsize counts the unused bytes. If iconv() filled the buffer
+		   completely, keep the terminator inside output[]. */
+		outlen = DEF_STR_LEN - outsize;
+		if (outlen >= DEF_STR_LEN) {
+			outlen = DEF_STR_LEN - 1;
+		}
+		output[outlen] = '\0';
+		fwrite(output, sizeof(output[0]), outlen, out);
+		fputc('\n', out);
 
 		iconv_close(conv);
 	}
 #else
-	fprintf(out,"%s\n", str);
+	fprintf(out, "%s\n", str);
 #endif
 } /* end output_string */
 
