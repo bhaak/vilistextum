@@ -61,7 +61,7 @@ int set_char_wrapper(CHAR *str, int num)
 /* parse entity in string  */
 void parse_entity(CHAR *str)
 {
-	int len = STRLEN(str);
+	size_t len = STRLEN(str);
 
 #ifdef proc_debug
 	printf("start parse: %s\n", str);
@@ -81,9 +81,12 @@ void parse_entity(CHAR *str)
 		*/
 #endif
 
-	if (tmpstr[len-1]!=';') {
-		tmpstr[len]   = ';';
-		tmpstr[len+1] = '\0';
+	/* Room is needed for the appended ';' and the terminating NUL. If
+	   the entity already fills the buffer, it stays without the ';' and
+	   is treated as unknown below. */
+	if ((len > 0) && (len + 1 < DEF_STR_LEN) && (tmpstr[len - 1] != ';')) {
+		tmpstr[len] = ';';
+		tmpstr[len + 1] = '\0';
 	}
 	/* printf("tmpstr: -%ls-\n", tmpstr); */
 
@@ -97,9 +100,10 @@ void parse_entity(CHAR *str)
 		/* if true entity was known */
 		CPYSS(str, tmpstr);
 		/*fprintf(stdout, "Entity String found %ls\n", str); */
-	}
-	else {
-		if (errorlevel>=1) { print_error("entity unknown: ", tmpstr); }
+	} else {
+		if (errorlevel >= 1) {
+			print_error("entity unknown: ", tmpstr);
+		}
 	}
 
 	/*fprintf(stderr, "Entity String %s %s\n", str, tmpstr); */
