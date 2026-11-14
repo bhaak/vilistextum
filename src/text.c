@@ -104,22 +104,27 @@ void right_zeile(void)
 
 	if (!palm)
 	{
-		if (zeilen_len!=0)
+		if (zeilen_len != 0)
 		{
-			j=breite-zeilen_len;
+			j = breite - zeilen_len;
 
 #ifdef right_debug
-			printf(" right-zeile; len: %d; j: %d\n",zeilen_len,j);
-			printf(" %s\n",zeile);
+			printf(" right-zeile; len: %d; j: %d\n", zeilen_len, j);
+			printf(" %s\n", zeile);
 #endif
-			for (i=zeilen_pos+j+2; i>=0; i--)
-			{
+			/* A line that already fills or exceeds the width cannot be
+			   shifted to the right. Skipping the shift also keeps the
+			   target of the copy inside zeile[]. */
+			if ((j > 0) && (zeilen_pos + j < DEF_STR_LEN)) {
+				/* copy the terminating NUL as well */
+				for (i = zeilen_pos; i >= 0; i--) {
 #ifdef right_debug
-				printf(" %c",zeile[i]);
+					printf(" %c", zeile[i]);
 #endif
-				zeile[i+j]=zeile[i];
+					zeile[i + j] = zeile[i];
+				}
+				for (i = 0; i < j; i++) { zeile[i] = ' '; }
 			}
-			for (i=0; i<j; i++) { zeile[i]=' '; }
 #ifdef right_debug
 			printf(" \n%s\n\n",zeile);
 			printf(" --------------------------------------------------\n");
