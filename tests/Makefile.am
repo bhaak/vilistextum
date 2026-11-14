@@ -12,6 +12,7 @@ TESTS = check_utf8 \
 	check_command_line_options \
 	check_script \
 	check_hr \
+	check_hr_width \
 	check_ligatures \
 	check_links_inline \
 	check_html5 \

@@ -22,6 +22,9 @@ check_overflow_links
   size buffer, which must not be overflowed. A sanitizer build fails
   reliably on a regression, a plain build may not crash at all.
 
+check_hr_width
+  Feeds HR tags with empty, negative and huge width attributes.
+
 
 The following tests only work when vilistextum is compiled as
 multibyte version.

@@ -469,7 +469,8 @@ void neuer_paragraph(void)
 
 void hr(void)
 {
-	int i, hr_width=hr_breite-4, hr_align=CENTER;
+	int i, hr_width = hr_breite-4, hr_align = CENTER;
+	long width;
 #ifdef proc_debug
 	printf("hr()\n");
 #endif
@@ -478,30 +479,48 @@ void hr(void)
 		wort_plus_string_escape(STRING("\\htmlHr"), FALSE);
 		paragraphen_ende();
 	} else {
-		while (ch!='>') {
-			ch=get_attr();
+		while (ch != '>') {
+			ch = get_attr();
 #ifdef attr_debug
 			printf(" HR-attribute: %s; content: %s#\n",attr_name,attr_ctnt);
 #endif
 			if CMP("ALIGN", attr_name) {
 				uppercase_str(attr_ctnt);
-				if CMP("LEFT", attr_ctnt) { hr_align=LEFT;   }
-				else if CMP("CENTER",  attr_ctnt) { hr_align=CENTER; }
-				else if CMP("RIGHT",   attr_ctnt) { hr_align=RIGHT;  }
-				else if CMP("JUSTIFY", attr_ctnt) { hr_align=LEFT;  }
-				else { if (errorlevel>=2) {
-					fprintf(stderr, "No LEFT|CENTER|RIGHT found!\n");}
+				if CMP("LEFT", attr_ctnt) {
+					hr_align = LEFT;
+				} else if CMP("CENTER", attr_ctnt) {
+					hr_align = CENTER;
+				} else if CMP("RIGHT", attr_ctnt) {
+					hr_align = RIGHT;  }
+				else if CMP("JUSTIFY", attr_ctnt) {
+					hr_align = LEFT;
+				} else {
+					if (errorlevel >= 2) {
+						fprintf(stderr, "No LEFT|CENTER|RIGHT found!\n");
+					}
 				}
 			} else if CMP("WIDTH", attr_name) {
-				i=STRLEN(attr_ctnt);
-				if (attr_ctnt[i-1]=='%') {
-					attr_ctnt[i-1] = '\0';
-					hr_width = ATOI(attr_ctnt);
-					if (hr_width==100) { hr_width = hr_breite-4; }
-					else { hr_width = hr_breite*hr_width/100; }
-				} else {
-					hr_width = ATOI(attr_ctnt)/8;
-					if (hr_width>hr_breite-4) { hr_width = hr_breite-4; }
+				i = STRLEN(attr_ctnt);
+				if (i > 0) {
+					if (attr_ctnt[i-1] == '%') {
+						attr_ctnt[i-1] = '\0';
+						width = ATOI(attr_ctnt);
+						if (width == 100) {
+							width = hr_breite - 4;
+						} else {
+							width = (long)hr_breite * width / 100;
+						}
+					} else {
+						width = ATOI(attr_ctnt) / 8;
+					}
+					/* Keep the value within the line and within int. */
+					if (width > hr_breite - 4) {
+						width = hr_breite - 4;
+					}
+					if (width < 0) {
+						width = 0;
+					}
+					hr_width = (int)width;
 				}
 			}
 		}

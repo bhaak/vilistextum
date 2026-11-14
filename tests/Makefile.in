@@ -435,6 +435,7 @@ TESTS = check_utf8 \
 	check_command_line_options \
 	check_script \
 	check_hr \
+	check_hr_width \
 	check_ligatures \
 	check_links_inline \
 	check_html5 \
@@ -751,6 +752,13 @@ check_script.log: check_script
 check_hr.log: check_hr
 	@p='check_hr'; \
 	b='check_hr'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
+check_hr_width.log: check_hr_width
+	@p='check_hr_width'; \
+	b='check_hr_width'; \
 	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
