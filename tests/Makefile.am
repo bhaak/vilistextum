@@ -20,7 +20,8 @@ TESTS = check_utf8 \
 	check_bufferoverflow \
 	check_overflow_entities \
 	check_overflow_links \
-	check_translit
+	check_translit \
+	check_unterminated_attr
 
 EXTRA_DIST = README \
 						testcases/*.html \

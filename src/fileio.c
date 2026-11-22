@@ -20,6 +20,7 @@
 
 #include "text.h"
 #include "html.h"
+#include "fileio.h"
 #include "charset.h"
 #include "multibyte.h"
 #include "main.h"
@@ -32,6 +33,9 @@ extern char internal_locale[];
 #endif
 
 FILE *in, *out;
+
+/* 1 once read_char() reached the end of the input, 0 before */
+int input_eof = 0;
 
 /* ------------------------------------------------ */
 
@@ -271,6 +275,7 @@ int read_char(void)
 #endif
 
 	if (feof(in)) {
+		input_eof = 1;
 		quit();
 		return 0;
 	} else {

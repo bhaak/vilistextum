@@ -123,49 +123,76 @@ int get_attr(void) /* FIXME change to get_attr(char *name, char *ctnt) */
 	/* printf("character %c %d\n", ch, ch); */
 
 	/* skip whitespace */
-	while ((isspace(ch&0xFF)) && (ch!='>')) { ch=read_char(); /* printf("read_char %c %d\n", ch, ch);*/ }
-	if (ch=='>') { return '>'; };
-	/*  printf("nach return %c %d\n", ch, ch); */
+	while ((isspace(ch & 0xFF)) && (ch != '>') && (!input_eof)) {
+		ch = read_char();
+	}
+	if (ch == '>') {
+		return '>';
+	}
 
 	/* read attribute's name */
-	i=1;
+	i = 1;
 	attr_name[0] = ch;
 
-	while ((ch!='=') && (ch!='>')) {
-		ch=read_char();
-		if (i<DEF_STR_LEN) { attr_name[i++] = ch; }
+	while ((ch != '=') && (ch != '>') && (!input_eof)) {
+		ch = read_char();
+		if ((!input_eof) && (i < DEF_STR_LEN)) {
+			attr_name[i++] = ch;
+		}
 	} /* post cond: i<=DEF_STR_LEN */
-	attr_name[i-1] = '\0';
+	attr_name[i - 1] = '\0';
 
-	if (ch=='>') { attr_ctnt[0]='\0'; return '>'; }
+	if ((ch == '>') || (input_eof)) {
+		attr_ctnt[0] = '\0';
+		return '>';
+	}
 
 	/* content of attribute */
-	ch=read_char();
+	ch = read_char();
 	/* skip white_space */
-	while ((isspace(ch&0xFF)) && (ch!='>')) { ch=read_char(); }
+	while ((isspace(ch & 0xFF)) && (ch != '>') && (!input_eof)) {
+		ch = read_char();
+	}
 	temp[0] = '\0';
 
 	/* if quoted */
-	if ((ch=='"') || (ch=='\'')) {
-		/* attribute looks like alt="bla" or alt='bla'. */
-		/* we'll have to remember what the quote was. */
-		int quote=ch;
-		i=0;
-		ch=read_char();
-		while (quote!=ch) {
+	if ((ch == '"') || (ch == '\'')) {
+		/* attribute looks like alt="bla" or alt='bla'.
+		   we'll have to remember what the quote was. */
+		int quote = ch;
+
+		ch = read_char();
+		/* A missing closing quote used to eat the rest of the
+		   document, so everything after the tag was lost. A value may
+		   contain spaces and line breaks, so the copy only stops after
+		   a line break followed by the start of a tag: that is markup,
+		   not attribute content. The value then becomes a syntax
+		   error, marked by the line break. */
+		i = 0;
+		while ((quote != ch) && (!input_eof)) {
+			if ((i > 0) && (isspace(temp[i - 1] & 0xFF)) && (ch == '<')) {
+				break;
+			}
 			i += append_character(temp, ch);
-			ch=read_char();
+			ch = read_char();
+		}
+		if ((quote != ch) && (i < (DEF_STR_LEN - 1))) {
+			temp[i++] = '\n';
 		}
 		temp[i] = '\0';
-		ch=read_char();
+		if (quote == ch) {
+			ch = read_char();
+		}
 	} else {
 		/* attribute looks like alt=bla */
 		i = append_character(temp, ch);
-		while ((ch!='>') && (!isspace(ch&0xFF))) {
-			ch=read_char();
-			i += append_character(temp, ch);
+		while ((ch != '>') && (!isspace(ch & 0xFF)) && (!input_eof)) {
+			ch = read_char();
+			if (!input_eof) {
+				i += append_character(temp, ch);
+			}
 		}
-		temp[i-1] = '\0';
+		temp[i - 1] = '\0';
 	}
 
 	uppercase_str(attr_name);

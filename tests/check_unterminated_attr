@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# Regression test for unterminated attribute values. A missing quote used
+# to consume the rest of the document as attribute content, so every
+# paragraph after the broken tag disappeared. No attribute content may
+# swallow a tag of a following element.
+# See get_attr() in src/html.c.
+
+. test_functions
+
+tmp=$(mktemp "${TMPDIR:-/tmp}/vilistextum_unterminated_attr_XXXXXX") || exit 1
+printf '<p>first</p>\n<img alt="open\n<p>second</p>\n' > "$tmp"
+output=$(../src/vilistextum "$tmp" - 2>/dev/null)
+retval=$?
+rm -f "$tmp"
+
+if [ $retval -ne 0 ]; then
+  echo "TEST: unterminated_attr failed (exit status $retval)"
+  exit $retval
+fi
+if ! echo "$output" | grep -q 'second'; then
+  echo "TEST: unterminated_attr lost the text after the broken tag"
+  echo "$output"
+  exit 1
+fi
+
+check_testcase unterminated_attr

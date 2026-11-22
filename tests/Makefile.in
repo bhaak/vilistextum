@@ -443,7 +443,8 @@ TESTS = check_utf8 \
 	check_bufferoverflow \
 	check_overflow_entities \
 	check_overflow_links \
-	check_translit
+	check_translit \
+	check_unterminated_attr
 
 EXTRA_DIST = README \
 						testcases/*.html \
@@ -815,6 +816,13 @@ check_overflow_links.log: check_overflow_links
 check_translit.log: check_translit
 	@p='check_translit'; \
 	b='check_translit'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
+check_unterminated_attr.log: check_unterminated_attr
+	@p='check_unterminated_attr'; \
+	b='check_unterminated_attr'; \
 	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \

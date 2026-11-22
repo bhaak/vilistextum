@@ -1,0 +1,10 @@
+Unterminated attribute values
+
+before the image
+
+[no closing quote and no tag end
+
+]after the image [unquoted]end of document
+[last value
+
+]

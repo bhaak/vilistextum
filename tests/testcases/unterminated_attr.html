@@ -1,0 +1,16 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 3.2//EN">
+<html>
+<head>
+<title>Unterminated attribute values</title>
+</head>
+<body>
+<!-- An attribute value without a closing quote used to swallow the
+     rest of the document, everything after the tag was lost. -->
+<p>before the image</p>
+<img alt="no closing quote and no tag end
+<p>after the image</p>
+<img alt=unquoted
+<p>end of document</p>
+<img alt="last value
+</body>
+</html>
