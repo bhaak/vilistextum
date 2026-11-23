@@ -676,14 +676,18 @@ CHAR friss_kommentar(void)
 	printf("Frisskommentar start\n");
 #endif
 
-	/* A comment ends with a '>' that follows at least one '-'.
-	   Everything else is skipped. */
+	/* an HTML comment ends with "-->" */
 	while (!input_eof) {
 		c = read_char();
 
 		if ((c == '-') && (!input_eof)) {
 			c = read_char();
 
+			if (c != '-') {
+				continue;
+			}
+
+			/* inside the closing sequence, extra dashes are allowed */
 			while ((c == '-') && (!input_eof)) {
 				c = read_char();
 			}
