@@ -59,7 +59,7 @@ void open_files(char *input, char *output)
 #ifdef MULTIBYTE
 void convert_string(char *str, CHAR *converted_string)
 {
-	size_t result=(size_t)(-1);
+	size_t result;
 	/*wchar_t outstring[33];  */
 	/*wchar_t ret; */
 	iconv_t conv;
@@ -87,6 +87,7 @@ void convert_string(char *str, CHAR *converted_string)
 	{	fprintf(stderr, "convert_string: iconv_open failed. Can't convert from %s to UTF-8.\n", getenv("LC_CTYPE")); exit(1); }
 
 	result = iconv(conv, &inp, &insize, &outp, &outsize);
+	(void) result;
 	fehlernr = errno;
 
 	if (fehlernr==E2BIG) { fprintf(stderr, "errno==E2BIG\n"); }
@@ -205,9 +206,8 @@ int read_char(void)
 	int c = ' ';
 #ifdef MULTIBYTE
 	int fehlernr=0; /* tmp variable for errno */
-	static int i=0;
 	int j=0,k;
-	size_t result=(size_t)(-1);
+	size_t result;
 	wchar_t outstring[33];
 	iconv_t conv;
 	char input[33], output[33];
@@ -240,6 +240,7 @@ int read_char(void)
 		errno=0;
 		insize = j+1;
 		result = iconv(conv, &inp, &insize, &outp, &outsize);
+		(void) result;
 		fehlernr = errno;
 
 		if (fehlernr==E2BIG) { fprintf(stderr, "read_char: errno==E2BIG\n"); }
@@ -265,8 +266,6 @@ int read_char(void)
 		j++;
 	} while ((fehlernr!=0) && (c!=EOF));
 	iconv_close(conv);
-
-	i++;
 
 	errno = 0;
 

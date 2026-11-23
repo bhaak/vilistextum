@@ -10,7 +10,7 @@
  *
  */
 
-#include <../config.h>
+#include "../config.h"
 
 #define _POSIX_C_SOURCE 2 /* for popen, pclose */
 #include <stdio.h>
