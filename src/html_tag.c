@@ -51,7 +51,7 @@ void html_tag(void)
 	}
 
 	/* read html tag */
-	while ((ch!='>') && (ch!=' ') && (ch!=13) && (ch!=10))
+	while ((ch!='>') && (ch!=' ') && (ch!=13) && (ch!=10) && (!input_eof))
 	{
 		if (i<DEF_STR_LEN-1) { str[i++] = ch; }
 		ch = uppercase(read_char());
@@ -80,7 +80,7 @@ void html_tag(void)
 
 	if (nooutput==0) {
 		if CMP("/HTML", str) { /* fprintf(stderr, "File ended!\n"); */ quit(); }
-		else if CMP("!DOCTYPE", str)  { while ((ch=read_char())!='>'); }
+		else if CMP("!DOCTYPE", str)  { while (((ch = read_char()) != '>') && (!input_eof)); }
 		else if CMP("META", str)      { find_encoding(); }
 		else if CMP("?XML", str)      { find_xml_encoding(); }
 

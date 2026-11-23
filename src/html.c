@@ -668,36 +668,36 @@ void find_xml_encoding(void)
 /* simple finite state machine to eat up complete comment '!--' */
 CHAR friss_kommentar(void)
 {
-	int c, dontquit=1;
+	/* '>' lets the caller treat the tag as closed, even when the
+	   document ends inside the comment. */
+	int c = '>';
+
 #ifdef proc_debug
 	printf("Frisskommentar start\n");
 #endif
-	while (dontquit) {
-		c=read_char();
-		/*#ifdef debug */
-		/*printf("%c", c); */
-		/*#endif */
-		if (c=='-') {
-			c=read_char();
-			/*#ifdef debug */
-			/*printf("%c", c); */
-			/*#endif */
-			while (c=='-') {
-				c=read_char();
-				/*#ifdef debug */
-				/*printf("%c", c); */
-				/*#endif */
-				if (c=='>') { dontquit=0; }
+
+	/* A comment ends with a '>' that follows at least one '-'.
+	   Everything else is skipped. */
+	while (!input_eof) {
+		c = read_char();
+
+		if ((c == '-') && (!input_eof)) {
+			c = read_char();
+
+			while ((c == '-') && (!input_eof)) {
+				c = read_char();
+			}
+
+			if (c == '>') {
+				break;
 			}
 		}
 	}
 
-	/*#ifdef debug */
-	/*printf("\n"); */
-	/*#endif */
-	/*#ifdef proc_debug */
-	/*printf("Frisskommentar ende ch %c %d\n", c, c); */
-	/*#endif */
+	if (input_eof) {
+		c = '>';
+	}
+
 	return c;
 } /* end friss_kommentar */
 
