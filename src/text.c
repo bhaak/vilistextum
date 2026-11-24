@@ -51,7 +51,7 @@ int breite=76,
 
 /* ------------------------------------------------ */
 
-void center_zeile(void)
+static void center_zeile(void)
 {
 	int i,j;
 #ifdef proc_debug
@@ -95,7 +95,7 @@ void center_zeile(void)
 
 /* ------------------------------------------------ */
 
-void right_zeile(void)
+static void right_zeile(void)
 {
 	int i,j;
 #ifdef proc_debug
@@ -139,7 +139,7 @@ void right_zeile(void)
 /* ------------------------------------------------ */
 
 /* return true, if z is all spaces or nonbreakable space */
-int only_spaces(CHAR *z)
+static int only_spaces(CHAR *z)
 {
 	int len=STRLEN(z);
 	int i, ret=1;
@@ -233,7 +233,7 @@ void status(void)
 
 /* ------------------------------------------------ */
 
-void zeile_plus_wort(CHAR *s, int wl, int wp)
+static void zeile_plus_wort(CHAR *s, int wl, int wp)
 {
 	int i=zeilen_pos,
 		j=0;
@@ -315,7 +315,7 @@ CHAR* latex_escaped_characters[] = {STRING("\\$"), STRING("\\%"), STRING("\\_"),
 };
 
 /* returns true, if c has to be escaped */
-CHAR* latex_must_escapable(char c) {
+static CHAR* latex_must_escapable(char c) {
 	size_t i;
 	for (i=0; i<sizeof(latex_special_characters); i++) {
 		if (latex_special_characters[i] == c) {

@@ -11,6 +11,7 @@
 #include <stdio.h>
 
 #include "debug.h"
+#include "unicode_entities.h"
 
 #include "main.h"
 #include "util.h"

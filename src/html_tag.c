@@ -16,6 +16,7 @@
  */
 
 #include "multibyte.h"
+#include "html_tag.h"
 
 #include <ctype.h>
 #include <stdio.h>

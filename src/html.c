@@ -23,6 +23,7 @@
 #include <string.h>
 
 #include "main.h"
+#include "html.h"
 #include "html_tag.h"
 #include "html_tags.h"
 #include "text.h"
@@ -86,7 +87,7 @@ static int is_entity_char(CHAR c)
 /* Appends ch to the String str, converting it to the output
  * charset if needed.
  * Returns the number of characters added to str. */
-int append_character(CHAR *str, CHAR ch) {
+static int append_character(CHAR *str, CHAR ch) {
 	CHAR *convstr;
 	int oldlen=STRLEN(str);
 
@@ -429,7 +430,7 @@ void end_div(void)
 
 /* ------------------------------------------------ */
 
-void print_footnote_number(CHAR *temp, int number)
+static void print_footnote_number(CHAR *temp, int number)
 {
 #ifdef MULTIBYTE
 	swprintf(temp, 1000, L"[%d]", number);
@@ -437,7 +438,7 @@ void print_footnote_number(CHAR *temp, int number)
 	snprintf(temp, 1000, "[%d]", number);
 #endif
 }
-void construct_footnote(CHAR *temp, int number, CHAR *link)
+static void construct_footnote(CHAR *temp, int number, CHAR *link)
 {
 #ifdef MULTIBYTE
 	swprintf(temp, 1000, L" %3d. %ls\n", number, link);

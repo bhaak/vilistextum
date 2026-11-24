@@ -42,7 +42,7 @@ CHAR tmpstr[DEF_STR_LEN];
 
 /* ------------------------------------------------ */
 
-int set_char_wrapper(CHAR *str, int num)
+static int set_char_wrapper(CHAR *str, int num)
 {
 #ifdef MULTIBYTE
 	/*printf("Multibyte %ls %d\n", str, num); */

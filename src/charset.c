@@ -11,6 +11,7 @@
  */
 
 #include "../config.h"
+#include "charset.h"
 
 #define _POSIX_C_SOURCE 2 /* for popen, pclose */
 #include <stdio.h>

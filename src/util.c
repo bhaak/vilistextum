@@ -19,6 +19,7 @@
 #include <string.h>
 
 #include "main.h"
+#include "util.h"
 #include "debug.h"
 #include "multibyte.h"
 

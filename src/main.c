@@ -166,7 +166,7 @@ char help_text[] =
 "Please report bugs to <bhaak@gmx.net>\n"
 ;
 
-void help(void)
+static void help(void)
 {
 	printf("%s", help_text);
 
@@ -175,7 +175,7 @@ void help(void)
 
 /* ------------------------------------------------ */
 
-int parse_args(int argc, char *argv[])
+static int parse_args(int argc, char *argv[])
 {
 	int c=0;
 	char *argument="";

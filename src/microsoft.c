@@ -11,6 +11,7 @@
 #include <stdio.h>
 
 #include "debug.h"
+#include "microsoft.h"
 
 #include "text.h"
 #include "main.h"

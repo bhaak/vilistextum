@@ -1,3 +1,7 @@
+#ifndef charset_h
+#define charset_h
+
+#include "multibyte.h"
 
 /* void use_locale(void); */
 void use_default_charset(void);
@@ -18,3 +22,4 @@ iconv_t open_output_iconv(void);
 
 int convert_character(int number, CHAR *out);
 
+#endif

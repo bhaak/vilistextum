@@ -8,6 +8,7 @@
  */
 
 #include "multibyte.h"
+#include "html_tags.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -161,7 +162,7 @@ void html_img(CHAR *src_location) {
 
 /* ------------------------------------------------ */
 
-void wort_plus_html_color(CHAR* color_command, CHAR* htmlcolor) {
+static void wort_plus_html_color(CHAR* color_command, CHAR* htmlcolor) {
 	wort_plus_string_escape(color_command, FALSE);
 	wort_plus_string_escape(STRING("{"), FALSE);
 	if (htmlcolor[0] == '#') {

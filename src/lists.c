@@ -14,6 +14,7 @@
 #include <string.h>
 
 #include "html.h"
+#include "lists.h"
 #include "main.h"
 #include "text.h"
 

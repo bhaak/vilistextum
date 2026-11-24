@@ -1,6 +1,8 @@
 #ifndef html_tags_h
 #define html_tags_h
 
+#include "multibyte.h"
+
 void html_br(void);
 void html_blockquote(void);
 void html_blockquote_end(void);
