@@ -14,7 +14,7 @@
  #define STRNCAT(dest, src, n) wcsncat(dest, src, n)
 
  #define wcstoi(tmp)  wcstol(tmp, (wchar_t **)NULL, 10)
- #define ATOI(n) wcstoi(n)
+ #define ATOL(n)      wcstol(n, (wchar_t **)NULL, 10)
 
  #define ONESPACE L" "
  #define WORT_PLUS_STRING(str) wort_plus_string(L##str)
@@ -39,7 +39,7 @@
  #define CMP(s1, s2) (strcmp(s1, s2)==0)
  #define STRCAT(dest, src) strcat(dest, src)
  #define STRNCAT(dest, src, n) strncat(dest, src, n)
- #define ATOI(n) atoi(n)
+ #define ATOL(n)      strtol((const char *)(n), NULL, 10)
 
  #define ONESPACE " "
  #define WORT_PLUS_STRING(str) wort_plus_string(str)

@@ -504,14 +504,14 @@ void hr(void)
 				if (i > 0) {
 					if (attr_ctnt[i-1] == '%') {
 						attr_ctnt[i-1] = '\0';
-						width = ATOI(attr_ctnt);
+						width = ATOL(attr_ctnt);
 						if (width == 100) {
 							width = hr_breite - 4;
 						} else {
 							width = (long)hr_breite * width / 100;
 						}
 					} else {
-						width = ATOI(attr_ctnt) / 8;
+						width = ATOL(attr_ctnt) / 8;
 					}
 					/* Keep the value within the line and within int. */
 					if (width > hr_breite - 4) {

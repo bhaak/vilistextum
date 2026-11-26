@@ -23,4 +23,7 @@ void print_error(char *error, CHAR *text);
 
 int extract_entity_number(CHAR *s);
 
+/* Takes narrow text in both build variants, so the parameter is not CHAR-typed. */
+int atoi_clamped(const char *s);
+
 #endif

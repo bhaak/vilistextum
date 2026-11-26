@@ -109,6 +109,7 @@
 #include "fileio.h"
 #include "charset.h"
 #include "debug.h"
+#include "util.h"
 
 /* commandline options */
 int palm = 0,                /* if true, enable pda specific restrictions    */
@@ -264,15 +265,15 @@ static int parse_args(int argc, char *argv[])
 					  palm = 1;
 					  break;
 			case 'w':
-					  breite = atoi(argument);
+					  breite = atoi_clamped(argument);
 					  hr_breite = breite;
 					  if (breite>=DEF_STR_LEN) { fprintf(stderr, "max(breite)=%d\n", DEF_STR_LEN); breite=DEF_STR_LEN-1; }
 					  break;
 			case 'm': convert_characters = 0; break;
 			case 's':
-					  /* NULL crashes atoi */
+					  /* NULL crashes the number parser */
 					  if (argument) {
-						  shrink_lines = atoi(argument);
+						  shrink_lines = atoi_clamped(argument);
 					  }
 					  if (shrink_lines <= 0) {
 						  shrink_lines = 1;
@@ -291,7 +292,7 @@ static int parse_args(int argc, char *argv[])
 			case 'a': option_no_image = 1; option_no_alt = 1; break;
 
 			case 'c': convert_tags = 1; break;
-			case 'e': errorlevel = atoi(argument); break;
+			case 'e': errorlevel = atoi_clamped(argument); break;
 			case 'h': help(); break;
 			case 'l': option_links = 1; option_links_inline = 0; break;
 			case 'k': option_links_inline = 1; option_links = 0; break;

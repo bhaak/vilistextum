@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <ctype.h>
 #include <string.h>
+#include <limits.h>
 
 #include "main.h"
 #include "util.h"
@@ -173,6 +174,28 @@ void print_error(char *error, CHAR *text)
 
 /* ------------------------------------------------ */
 
+/* Parse a leading run of decimal digits and clamp to the int range.
+   Stops at the first non-digit, so "160;" yields 160 as the old atoi did.
+   strtol saturates on overflow and the cast would truncate, so clamp explicitly.
+   Takes narrow text in both build variants. */
+int atoi_clamped(const char *s)
+{
+	long value;
+	char *end;
+
+	value = strtol(s, &end, 10);
+	if (end == s) {
+		return 0;
+	}
+	if (value > INT_MAX) {
+		return INT_MAX;
+	}
+	if (value < INT_MIN) {
+		return INT_MIN;
+	}
+	return (int)value;
+} /* end atoi_clamped */
+
 /* return the value of an numeric character entity
    e.g: 169 for "&#169;" or "&#xA9" */
 int extract_entity_number(CHAR *s)
@@ -189,8 +212,15 @@ int extract_entity_number(CHAR *s)
 		}
 		/* Decimal entity */
 		else {
+			/* Entity digits are ASCII; narrow them so atoi_clamped can parse. */
+			char digits[16];
+			size_t i;
 			tmp += 2;
-			number = ATOI(tmp);
+			for (i = 0; i < sizeof(digits) - 1 && tmp[i] != '\0' && i < 14; i++) {
+				digits[i] = (char)tmp[i];
+			}
+			digits[i] = '\0';
+			number = atoi_clamped(digits);
 		}
 		return(number);
 	} else {
