@@ -87,20 +87,20 @@ static int is_entity_char(CHAR c)
 /* Appends ch to the String str, converting it to the output
  * charset if needed.
  * Returns the number of characters added to str. */
-static int append_character(CHAR *str, CHAR ch) {
+static int append_character(CHAR *str, CHAR character) {
 	CHAR *convstr;
 	int oldlen=STRLEN(str);
 
 #ifdef MULTIBYTE
 	CHAR newstr[DEF_STR_LEN];
 	newstr[0] = '\0';
-	if (convert_character(ch, newstr)) {
+	if (convert_character(character, newstr)) {
 		convstr = newstr;
 	} else {
-		convstr = fallback_character(ch);
+		convstr = fallback_character(character);
 	}
 #else
-	char chstr[] = {ch, '\0'};
+	char chstr[] = {character, '\0'};
 	convstr = chstr;
 #endif
 	STRNCAT(str, convstr, DEF_STR_LEN-oldlen-1);
@@ -318,26 +318,26 @@ void html(void)
 #endif
 				{
 #ifdef MULTIBYTE
-					CHAR *str;
+					CHAR *element;
 					CHAR outstring[33];
 					/* convert unicode codepoint to output character set */
 					if (convert_character(ch, outstring)) {
-						str = outstring;
+						element = outstring;
 					} else {
-						str = fallback_character(ch);
+						element = fallback_character(ch);
 					}
 #else
-					char str[] = {ch, '\0'};
+					char element[] = {ch, '\0'};
 #endif
 
 					if (pre==0) {
 						if (ch==' ') {
 							wort_ende();
 						} else {
-							wort_plus_string(str);
+							wort_plus_string(element);
 						}
 					} else {
-						wort_plus_string(str);
+						wort_plus_string(element);
 					}
 				}
 				break;

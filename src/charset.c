@@ -34,7 +34,7 @@ static char *default_charset = "iso-8859-1";
 static char iconv_charset[DEF_STR_LEN];
 static char iconv_output_charset[DEF_STR_LEN] = "";
 
-iconv_t conv;
+static iconv_t conv;
 char internal_locale[256];
 #endif
 
@@ -208,16 +208,16 @@ iconv_t open_output_iconv(void)
 	const char *charset = get_iconv_output_charset();
 	/* -1 unknown, 0 //TRANSLIT unsupported, 1 supported */
 	static int translit_state = -1;
-	iconv_t conv;
+	iconv_t converter;
 
 	if (transliteration && (translit_state != 0)) {
 		char name[DEF_STR_LEN + 16];
 		strcpy(name, charset);
 		strcat(name, "//TRANSLIT");
-		conv = iconv_open(name, "utf-8");
-		if (conv != (iconv_t)(-1)) {
+		converter = iconv_open(name, "utf-8");
+		if (converter != (iconv_t)(-1)) {
 			translit_state = 1;
-			return conv;
+			return converter;
 		}
 		translit_state = 0;
 		if (errorlevel >= 1) {
